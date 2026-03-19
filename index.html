@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Tech-Report Pro"/>
+<meta name="theme-color" content="#003366"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192.png"/>
+<title>Tech-Report Pro — AJA Solutions Copro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════════════════ */
+:root {
+  --blue:    #003366;
+  --blue2:   #004488;
+  --orange:  #D4622A;
+  --orange2: #E8753D;
+  --lgray:   #F0F4F8;
+  --secbg:   #E8EFF8;
+  --white:   #FFFFFF;
+  --text:    #1A2332;
+  --muted:   #6B7C93;
+  --border:  #D1DCE8;
+  --danger:  #DC3545;
+  --success: #2E7D32;
+  --radius:  12px;
+  --shadow:  0 2px 12px rgba(0,51,102,0.10);
+  --shadow-lg: 0 8px 32px rgba(0,51,102,0.16);
+  --font: 'DM Sans', system-ui, sans-serif;
+  --mono: 'DM Mono', monospace;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--lgray);
+  color: var(--text);
+  min-height: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+input, textarea, select, button { font-family: inherit; }
+button { cursor: pointer; border: none; background: none; }
+img { max-width: 100%; }
+
+/* ═══════════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════════ */
+.app-header {
+  background: var(--blue);
+  color: white;
+  padding: calc(14px + var(--safe-top)) 16px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+}
+.header-inner { display: flex; align-items: center; gap: 12px; }
+.header-logo {
+  width: 38px; height: 38px;
+  background: var(--orange);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: white;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.header-title { flex: 1; }
+.header-title h1 { font-size: 18px; font-weight: 700; line-height: 1.1; }
+.header-title span { font-size: 11px; color: #AAC8F0; font-weight: 400; }
+.header-actions { display: flex; gap: 6px; }
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.12);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  transition: background 0.15s;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.icon-btn:active { background: rgba(255,255,255,0.25); }
+
+/* ═══════════════════════════════════════════════════
+   TOOLBAR
+═══════════════════════════════════════════════════ */
+.toolbar {
+  background: #D8E4F0;
+  padding: 8px 12px;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid #C0D0E0;
+}
+.toolbar::-webkit-scrollbar { display: none; }
+.tb-btn {
+  display: flex; align-items: center; gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.15s;
+  flex-shrink: 0;
+  border: 1.5px solid transparent;
+}
+.tb-btn:active { transform: scale(0.96); }
+.tb-btn.save   { background: white; color: var(--blue); border-color: var(--border); }
+.tb-btn.load   { background: white; color: var(--blue); border-color: var(--border); }
+.tb-btn.xls    { background: #E8F5E9; color: #2E7D32; border-color: #A5D6A7; }
+.tb-btn.pdf    { background: var(--orange); color: white; }
+.tb-btn.word   { background: var(--blue); color: white; }
+.tb-divider    { width: 1px; background: #B0BEC5; margin: 2px 2px; flex-shrink: 0; }
+.xls-badge {
+  background: #2E7D32; color: white;
+  font-size: 10px; font-weight: 700;
+  padding: 2px 6px; border-radius: 10px;
+  margin-left: 4px;
+}
+
+/* ═══════════════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════════════ */
+.main { padding: 12px 12px calc(24px + var(--safe-bottom)); }
+
+/* ═══════════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════════ */
+.card {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.card-header {
+  background: var(--secbg);
+  padding: 11px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.card-title {
+  font-size: 13px; font-weight: 700;
+  color: var(--blue);
+  display: flex; align-items: center; gap: 6px;
+}
+.card-body { padding: 16px; }
+
+/* ═══════════════════════════════════════════════════
+   FORM FIELDS
+═══════════════════════════════════════════════════ */
+.field { margin-bottom: 14px; }
+.field:last-child { margin-bottom: 0; }
+.field label {
+  display: block;
+  font-size: 11px; font-weight: 700;
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 5px;
+}
+.field input, .field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+  color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field input:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(0,51,102,0.10);
+}
+.field textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Autocomplete */
+.autocomplete-wrap { position: relative; }
+.autocomplete-list {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0; right: 0;
+  background: white;
+  border: 1.5px solid var(--blue);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  z-index: 200;
+  max-height: 200px;
+  overflow-y: auto;
+  display: none;
+}
+.autocomplete-list.show { display: block; }
+.autocomplete-item {
+  padding: 10px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--lgray);
+  transition: background 0.1s;
+}
+.autocomplete-item:last-child { border-bottom: none; }
+.autocomplete-item:active, .autocomplete-item.hover { background: var(--secbg); }
+.autocomplete-item small { color: var(--muted); font-size: 11px; display: block; }
+
+/* Tech memo row */
+.memo-row { display: flex; gap: 8px; align-items: flex-start; }
+.memo-row input { flex: 1; }
+.memo-btn {
+  padding: 10px 12px;
+  background: var(--secbg);
+  color: var(--blue);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.memo-label { font-size: 11px; color: var(--success); margin-top: 4px; font-weight: 500; }
+
+/* ═══════════════════════════════════════════════════
+   PARTICIPANTS
+═══════════════════════════════════════════════════ */
+.participant-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--lgray);
+}
+.participant-row:last-child { border-bottom: none; }
+.participant-row input {
+  padding: 8px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  font-size: 12px;
+  width: 100%;
+}
+.participant-row input:focus {
+  outline: none; border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(0,51,102,0.10);
+}
+.del-btn {
+  width: 32px; height: 32px;
+  background: #FFEBEE;
+  color: var(--danger);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+  border: 1.5px solid #FFCDD2;
+}
+.del-btn:active { background: #FFCDD2; }
+.empty-state {
+  text-align: center; padding: 16px;
+  color: var(--muted); font-size: 13px;
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTIONS
+═══════════════════════════════════════════════════ */
+.section-card {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 10px;
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+}
+.section-header {
+  background: var(--secbg);
+  padding: 10px 12px;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.section-badge {
+  background: var(--blue);
+  color: white;
+  font-size: 10px; font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+.section-title-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  padding: 0;
+  min-width: 0;
+}
+.section-title-input:focus { outline: none; }
+.section-title-input::placeholder { color: var(--muted); font-weight: 400; }
+.section-body { padding: 12px; }
+.section-body textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.5;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--lgray);
+}
+.section-body textarea:focus {
+  outline: none; border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(0,51,102,0.10);
+  background: white;
+}
+
+/* Photos */
+.photo-bar {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--lgray);
+}
+.photo-count {
+  font-size: 12px; color: var(--blue); font-weight: 600;
+  flex: 1;
+}
+.photo-add-btn {
+  display: flex; align-items: center; gap: 5px;
+  padding: 7px 12px;
+  background: var(--secbg);
+  color: var(--blue);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px; font-weight: 600;
+}
+.photo-add-btn:active { background: var(--border); }
+.photo-grid {
+  display: flex; gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.photo-thumb {
+  position: relative; width: 80px; height: 80px;
+}
+.photo-thumb img {
+  width: 80px; height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+}
+.photo-remove {
+  position: absolute; top: -5px; right: -5px;
+  width: 20px; height: 20px;
+  background: var(--danger);
+  color: white;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+/* ═══════════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px; font-weight: 600;
+  transition: all 0.15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--blue); color: white; }
+.btn-orange  { background: var(--orange); color: white; }
+.btn-ghost   { background: var(--secbg); color: var(--blue); border: 1.5px solid var(--border); }
+.btn-danger  { background: #FFEBEE; color: var(--danger); border: 1.5px solid #FFCDD2; }
+.btn-success { background: #E8F5E9; color: var(--success); border: 1.5px solid #A5D6A7; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-block { width: 100%; justify-content: center; }
+
+/* ═══════════════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 500;
+  display: flex; align-items: flex-end;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+.modal {
+  background: white;
+  width: 100%;
+  border-radius: 20px 20px 0 0;
+  padding: 0 0 calc(20px + var(--safe-bottom));
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-overlay.show .modal { transform: translateY(0); }
+.modal-handle {
+  width: 40px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 12px auto 16px;
+}
+.modal-title {
+  font-size: 16px; font-weight: 700;
+  color: var(--blue);
+  padding: 0 20px 12px;
+  border-bottom: 1px solid var(--lgray);
+  margin-bottom: 16px;
+}
+.modal-body { padding: 0 20px; }
+.modal-actions { display: flex; gap: 10px; padding: 16px 20px 0; }
+
+/* ═══════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: calc(20px + var(--safe-bottom));
+  left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--text);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 100px;
+  font-size: 13px; font-weight: 500;
+  z-index: 1000;
+  opacity: 0;
+  transition: all 0.3s;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.toast.success { background: var(--success); }
+.toast.error   { background: var(--danger); }
+
+/* ═══════════════════════════════════════════════════
+   INSTALL BANNER
+═══════════════════════════════════════════════════ */
+.install-banner {
+  background: linear-gradient(135deg, var(--blue), var(--blue2));
+  color: white;
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  display: none;
+}
+.install-banner.show { display: flex; }
+.install-banner p { flex: 1; font-size: 13px; line-height: 1.4; }
+.install-banner strong { font-weight: 700; }
+.install-btn {
+  background: white;
+  color: var(--blue);
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTIONS CONTAINER HEADING
+═══════════════════════════════════════════════════ */
+.sections-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 4px 10px;
+}
+.sections-heading h2 {
+  font-size: 14px; font-weight: 700; color: var(--blue);
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ═══════════════════════════════════════════════════
+   LOADING
+═══════════════════════════════════════════════════ */
+.spinner-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,51,102,0.6);
+  z-index: 900;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 16px;
+  display: none;
+}
+.spinner-overlay.show { display: flex; }
+.spinner {
+  width: 44px; height: 44px;
+  border: 4px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner-text { color: white; font-size: 14px; font-weight: 600; }
+
+/* ═══════════════════════════════════════════════════
+   PHOTO SOURCE MODAL
+═══════════════════════════════════════════════════ */
+.source-option {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--lgray);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.source-option:active { background: var(--lgray); }
+.source-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: var(--secbg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.source-option p { font-size: 15px; font-weight: 600; }
+.source-option small { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- Install banner -->
+<div class="install-banner" id="installBanner">
+  <p><strong>📱 Installer l'app</strong><br>Ajoutez Tech-Report Pro sur votre écran d'accueil</p>
+  <button class="install-btn" id="installBtn">Installer</button>
+</div>
+
+<!-- Header -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="header-logo">AJA</div>
+    <div class="header-title">
+      <h1>Tech-Report Pro</h1>
+      <span>v2 — AJA Solutions Copro</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="newReport()" title="Nouveau rapport">➕</button>
+    </div>
+  </div>
+</header>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <button class="tb-btn save" onclick="saveLocal()">💾 Sauvegarder</button>
+  <button class="tb-btn load" onclick="loadLocal()">📂 Charger</button>
+  <div class="tb-divider"></div>
+  <button class="tb-btn xls" onclick="triggerXLS()">
+    📊 Import XLS
+    <span class="xls-badge" id="xlsBadge" style="display:none">0</span>
+  </button>
+  <div class="tb-divider"></div>
+  <button class="tb-btn pdf" onclick="exportPDF()">📄 PDF</button>
+  <button class="tb-btn word" onclick="exportWord()">📝 Word</button>
+</div>
+
+<!-- Hidden inputs -->
+<input type="file" id="xlsInput" accept=".xlsx,.xls,.xlsm" style="display:none" onchange="handleXLS(this)"/>
+<input type="file" id="jsonInput" accept=".json" style="display:none" onchange="handleJSON(this)"/>
+<input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="handlePhotos(this)"/>
+<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handlePhotos(this)"/>
+
+<!-- Main content -->
+<main class="main">
+
+  <!-- Infos générales -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📌 Informations générales</div>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <label>Client *</label>
+        <div class="autocomplete-wrap">
+          <input type="text" id="clientInput" placeholder="Tapez pour rechercher..." autocomplete="off"
+            oninput="autocomplete('clientInput', 'clientList', 'noms')"
+            onfocus="autocomplete('clientInput', 'clientList', 'noms')"
+            onblur="hideAC('clientList', 300)"/>
+          <div class="autocomplete-list" id="clientList"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Adresse</label>
+        <div class="autocomplete-wrap">
+          <input type="text" id="adresseInput" placeholder="Adresse de l'immeuble..." autocomplete="off"
+            oninput="autocomplete('adresseInput', 'adresseList', 'adresses')"
+            onfocus="autocomplete('adresseInput', 'adresseList', 'adresses')"
+            onblur="hideAC('adresseList', 300)"/>
+          <div class="autocomplete-list" id="adresseList"></div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Date de visite</label>
+          <input type="date" id="dateInput"/>
+        </div>
+        <div class="field">
+          <label>Technicien</label>
+          <div class="memo-row">
+            <input type="text" id="techInput" placeholder="Nom..."/>
+            <button class="memo-btn" onclick="memoTech()" title="Mémoriser">💾</button>
+          </div>
+          <div class="memo-label" id="memoLabel"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Participants -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">👥 Participants</div>
+      <button class="btn btn-ghost btn-sm" onclick="addParticipant()">➕ Ajouter</button>
+    </div>
+    <div class="card-body" style="padding:8px 16px;">
+      <div id="participantsContainer">
+        <div class="empty-state">Aucun participant. Appuyez sur ➕ pour en ajouter.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sections -->
+  <div class="sections-heading">
+    <h2>📝 Sections du rapport</h2>
+    <button class="btn btn-ghost btn-sm" onclick="addSection()">➕ Section</button>
+  </div>
+  <div id="sectionsContainer"></div>
+
+</main>
+
+<!-- Photo source modal -->
+<div class="modal-overlay" id="photoModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📷 Ajouter des photos</div>
+    <div class="source-option" onclick="pickCamera()">
+      <div class="source-icon">📸</div>
+      <div>
+        <p>Prendre une photo</p>
+        <small>Utiliser l'appareil photo</small>
+      </div>
+    </div>
+    <div class="source-option" onclick="pickGallery()">
+      <div class="source-icon">🖼️</div>
+      <div>
+        <p>Choisir dans la galerie</p>
+        <small>Sélectionner plusieurs photos</small>
+      </div>
+    </div>
+    <div style="padding: 16px 20px 0;">
+      <button class="btn btn-ghost btn-block" onclick="closePhotoModal()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="confirmTitle">Confirmation</div>
+    <div class="modal-body">
+      <p id="confirmMsg" style="font-size:14px; color: var(--muted); line-height:1.6;"></p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeConfirm(false)">Annuler</button>
+      <button class="btn btn-primary" style="flex:1" id="confirmOkBtn" onclick="closeConfirm(true)">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export modal -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="exportModalTitle">Fichier généré</div>
+    <div class="modal-body">
+      <p style="font-size:13px; color:var(--muted); margin-bottom:16px;" id="exportModalMsg"></p>
+      <a id="exportDownloadBtn" class="btn btn-orange btn-block" download style="text-decoration:none; margin-bottom:10px;">
+        ⬇️ Télécharger
+      </a>
+    </div>
+    <div style="padding: 0 20px 0;">
+      <button class="btn btn-ghost btn-block" onclick="document.getElementById('exportModal').classList.remove('show')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading spinner -->
+<div class="spinner-overlay" id="spinner">
+  <div class="spinner"></div>
+  <div class="spinner-text" id="spinnerText">Génération en cours...</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════════════════
+let state = {
+  clientName: '', adresse: '', technicien: '',
+  dateVisite: new Date().toISOString().split('T')[0],
+  participants: [],
+  sections: [{ id: uid(), titre: '', description: '', photos: [] }]
+};
+let immeubles = [];   // [{nom, adresse}]
+let currentPhotoSectionId = null;
+let confirmResolve = null;
+
+function uid() { return Math.random().toString(36).slice(2,9); }
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  // Set today's date
+  document.getElementById('dateInput').value = state.dateVisite;
+
+  // Load saved tech name
+  const savedTech = localStorage.getItem('aja_technicien') || '';
+  if (savedTech) {
+    document.getElementById('techInput').value = savedTech;
+    document.getElementById('memoLabel').textContent = `✅ Mémorisé : ${savedTech}`;
+    state.technicien = savedTech;
+  }
+
+  // Load last report if any
+  const saved = localStorage.getItem('aja_last_report');
+  if (saved) {
+    try {
+      loadStateFromObj(JSON.parse(saved));
+    } catch(_) {}
+  }
+
+  renderSections();
+  renderParticipants();
+
+  // Service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+});
+
+// PWA install
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  AUTOCOMPLETE
+// ═══════════════════════════════════════════════════════════════════════════
+function autocomplete(inputId, listId, field) {
+  const input = document.getElementById(inputId);
+  const list  = document.getElementById(listId);
+  const q = input.value.trim().toLowerCase();
+  list.innerHTML = '';
+  if (!immeubles.length) { list.classList.remove('show'); return; }
+  const matches = q
+    ? immeubles.filter(i => i[field === 'noms' ? 'nom' : 'adresse'].toLowerCase().includes(q))
+    : immeubles.slice(0, 12);
+  if (!matches.length) { list.classList.remove('show'); return; }
+  matches.slice(0, 10).forEach(m => {
+    const item = document.createElement('div');
+    item.className = 'autocomplete-item';
+    if (field === 'noms') {
+      item.innerHTML = `${m.nom}<small>${m.adresse || ''}</small>`;
+      item.onclick = () => {
+        document.getElementById('clientInput').value = m.nom;
+        document.getElementById('adresseInput').value = m.adresse || '';
+        state.clientName = m.nom; state.adresse = m.adresse || '';
+        list.classList.remove('show');
+      };
+    } else {
+      item.textContent = m.adresse;
+      item.onclick = () => {
+        document.getElementById('adresseInput').value = m.adresse;
+        state.adresse = m.adresse;
+        list.classList.remove('show');
+      };
+    }
+    list.appendChild(item);
+  });
+  list.classList.add('show');
+}
+function hideAC(listId, delay = 0) {
+  setTimeout(() => document.getElementById(listId).classList.remove('show'), delay);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  TECHNICIEN MEMO
+// ═══════════════════════════════════════════════════════════════════════════
+function memoTech() {
+  const name = document.getElementById('techInput').value.trim();
+  if (!name) { showToast('Le nom est vide.', 'error'); return; }
+  localStorage.setItem('aja_technicien', name);
+  document.getElementById('memoLabel').textContent = `✅ Mémorisé : ${name}`;
+  showToast(`✅ "${name}" mémorisé !`, 'success');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  PARTICIPANTS
+// ═══════════════════════════════════════════════════════════════════════════
+function addParticipant() {
+  state.participants.push({ id: uid(), nom: '', tel: '', email: '' });
+  renderParticipants();
+}
+
+function removeParticipant(id) {
+  state.participants = state.participants.filter(p => p.id !== id);
+  renderParticipants();
+}
+
+function renderParticipants() {
+  const c = document.getElementById('participantsContainer');
+  if (!state.participants.length) {
+    c.innerHTML = '<div class="empty-state">Aucun participant. Appuyez sur ➕ pour en ajouter.</div>';
+    return;
+  }
+  c.innerHTML = state.participants.map(p => `
+    <div class="participant-row">
+      <input type="text" placeholder="Nom" value="${esc(p.nom)}"
+        oninput="updateParticipant('${p.id}','nom',this.value)"/>
+      <input type="tel" placeholder="Tél." value="${esc(p.tel)}"
+        oninput="updateParticipant('${p.id}','tel',this.value)"/>
+      <input type="email" placeholder="Email" value="${esc(p.email)}"
+        oninput="updateParticipant('${p.id}','email',this.value)"/>
+      <button class="del-btn" onclick="removeParticipant('${p.id}')">🗑️</button>
+    </div>
+  `).join('');
+}
+
+function updateParticipant(id, field, val) {
+  const p = state.participants.find(p => p.id === id);
+  if (p) p[field] = val;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  SECTIONS
+// ═══════════════════════════════════════════════════════════════════════════
+function addSection() {
+  state.sections.push({ id: uid(), titre: '', description: '', photos: [] });
+  renderSections();
+  setTimeout(() => {
+    const cards = document.querySelectorAll('.section-card');
+    cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+function deleteSection(id) {
+  if (state.sections.length <= 1) { showToast('Minimum une section requise.', 'error'); return; }
+  confirm2('Supprimer la section ?', 'Cette action est irréversible.').then(ok => {
+    if (!ok) return;
+    state.sections = state.sections.filter(s => s.id !== id);
+    renderSections();
+  });
+}
+
+function updateSection(id, field, val) {
+  const s = state.sections.find(s => s.id === id);
+  if (s) s[field] = val;
+}
+
+function renderSections() {
+  const c = document.getElementById('sectionsContainer');
+  c.innerHTML = state.sections.map((s, i) => `
+    <div class="section-card" id="sec-${s.id}">
+      <div class="section-header">
+        <span class="section-badge">Section ${i+1}</span>
+        <input class="section-title-input" type="text"
+          placeholder="Titre de la section..."
+          value="${esc(s.titre)}"
+          oninput="updateSection('${s.id}','titre',this.value)"/>
+        <button class="del-btn" style="margin-left:4px" onclick="deleteSection('${s.id}')">🗑️</button>
+      </div>
+      <div class="section-body">
+        <textarea placeholder="Décrivez les observations, travaux, anomalies..."
+          oninput="updateSection('${s.id}','description',this.value)">${esc(s.description)}</textarea>
+        <div class="photo-bar">
+          <span class="photo-count">📷 ${s.photos.length} photo(s)</span>
+          <button class="photo-add-btn" onclick="openPhotoModal('${s.id}')">
+            📷 Ajouter photos
+          </button>
+        </div>
+        ${s.photos.length ? `
+          <div class="photo-grid">
+            ${s.photos.map((p, pi) => `
+              <div class="photo-thumb">
+                <img src="${p.dataUrl}" alt="Photo ${pi+1}" loading="lazy"/>
+                <button class="photo-remove" onclick="removePhoto('${s.id}',${pi})">✕</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  PHOTOS
+// ═══════════════════════════════════════════════════════════════════════════
+function openPhotoModal(sectionId) {
+  currentPhotoSectionId = sectionId;
+  document.getElementById('photoModal').classList.add('show');
+}
+function closePhotoModal() {
+  document.getElementById('photoModal').classList.remove('show');
+}
+function pickCamera() {
+  closePhotoModal();
+  document.getElementById('cameraInput').value = '';
+  document.getElementById('cameraInput').click();
+}
+function pickGallery() {
+  closePhotoModal();
+  document.getElementById('photoInput').value = '';
+  document.getElementById('photoInput').click();
+}
+
+function handlePhotos(input) {
+  const files = Array.from(input.files);
+  if (!files.length || !currentPhotoSectionId) return;
+  const sec = state.sections.find(s => s.id === currentPhotoSectionId);
+  if (!sec) return;
+  let loaded = 0;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      sec.photos.push({ dataUrl: e.target.result, name: file.name });
+      loaded++;
+      if (loaded === files.length) {
+        renderSections();
+        showToast(`✅ ${files.length} photo(s) ajoutée(s)`, 'success');
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function removePhoto(sectionId, photoIndex) {
+  const sec = state.sections.find(s => s.id === sectionId);
+  if (sec) { sec.photos.splice(photoIndex, 1); renderSections(); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  SYNC STATE FROM DOM
+// ═══════════════════════════════════════════════════════════════════════════
+function syncState() {
+  state.clientName = document.getElementById('clientInput').value.trim();
+  state.adresse    = document.getElementById('adresseInput').value.trim();
+  state.technicien = document.getElementById('techInput').value.trim();
+  state.dateVisite = document.getElementById('dateInput').value;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  SAVE / LOAD JSON
+// ═══════════════════════════════════════════════════════════════════════════
+function saveLocal() {
+  syncState();
+  // Compact: don't store full dataUrl in localStorage (size limit)
+  const compact = JSON.parse(JSON.stringify(state));
+  compact.sections.forEach(s => {
+    s.photos = s.photos.map(p => ({ name: p.name, dataUrl: p.dataUrl }));
+  });
+  try {
+    localStorage.setItem('aja_last_report', JSON.stringify(compact));
+    showToast('✅ Rapport sauvegardé !', 'success');
+  } catch(e) {
+    // localStorage full — try without photos
+    const noPhotos = JSON.parse(JSON.stringify(state));
+    noPhotos.sections.forEach(s => s.photos = []);
+    localStorage.setItem('aja_last_report', JSON.stringify(noPhotos));
+    showToast('⚠️ Sauvegardé sans photos (mémoire limitée)', 'error');
+  }
+}
+
+function loadStateFromObj(obj) {
+  state = obj;
+  if (!state.sections || !state.sections.length)
+    state.sections = [{ id: uid(), titre: '', description: '', photos: [] }];
+  state.sections.forEach(s => { if (!s.id) s.id = uid(); if (!s.photos) s.photos = []; });
+  state.participants.forEach(p => { if (!p.id) p.id = uid(); });
+  document.getElementById('clientInput').value  = state.clientName || '';
+  document.getElementById('adresseInput').value = state.adresse || '';
+  document.getElementById('techInput').value    = state.technicien || '';
+  document.getElementById('dateInput').value    = state.dateVisite || new Date().toISOString().split('T')[0];
+  renderParticipants();
+  renderSections();
+}
+
+function triggerLoad() { document.getElementById('jsonInput').click(); }
+
+function handleJSON(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      loadStateFromObj(JSON.parse(e.target.result));
+      showToast('✅ Rapport chargé !', 'success');
+    } catch(_) { showToast('Fichier JSON invalide.', 'error'); }
+  };
+  reader.readAsText(file);
+}
+
+function loadLocal() {
+  // Try localStorage first, otherwise open file picker
+  const saved = localStorage.getItem('aja_last_report');
+  if (saved) {
+    confirm2('Charger le rapport sauvegardé ?', 'Les données actuelles seront remplacées.').then(ok => {
+      if (!ok) return;
+      try { loadStateFromObj(JSON.parse(saved)); showToast('✅ Rapport chargé !', 'success'); }
+      catch(_) { triggerLoad(); }
+    });
+  } else {
+    triggerLoad();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  NEW REPORT
+// ═══════════════════════════════════════════════════════════════════════════
+function newReport() {
+  confirm2('Nouveau rapport', 'Les données non sauvegardées seront perdues.').then(ok => {
+    if (!ok) return;
+    const tech = document.getElementById('techInput').value;
+    state = {
+      clientName: '', adresse: '', technicien: tech,
+      dateVisite: new Date().toISOString().split('T')[0],
+      participants: [],
+      sections: [{ id: uid(), titre: '', description: '', photos: [] }]
+    };
+    document.getElementById('clientInput').value  = '';
+    document.getElementById('adresseInput').value = '';
+    document.getElementById('dateInput').value    = state.dateVisite;
+    renderParticipants();
+    renderSections();
+    showToast('✅ Nouveau rapport créé.', 'success');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  IMPORT XLS
+// ═══════════════════════════════════════════════════════════════════════════
+function triggerXLS() { document.getElementById('xlsInput').click(); }
+
+function handleXLS(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      if (!rows.length) { showToast('Fichier vide.', 'error'); return; }
+      const header = rows[0].map(h => String(h).trim().toLowerCase());
+      let nomCol = 0, adrCol = 1;
+      header.forEach((h, i) => {
+        if (['nom client','client','nom'].includes(h)) nomCol = i;
+        if (h === 'adresse') adrCol = i;
+      });
+      immeubles = rows.slice(1)
+        .filter(r => r[nomCol])
+        .map(r => ({ nom: String(r[nomCol]).trim(), adresse: String(r[adrCol] || '').trim() }));
+      const badge = document.getElementById('xlsBadge');
+      badge.textContent = immeubles.length;
+      badge.style.display = immeubles.length ? 'inline' : 'none';
+      showToast(`✅ ${immeubles.length} immeuble(s) importé(s) !`, 'success');
+    } catch(e) { showToast('Erreur lecture XLS : ' + e.message, 'error'); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  EXPORT PDF
+// ═══════════════════════════════════════════════════════════════════════════
+async function exportPDF() {
+  syncState();
+  if (!state.clientName) { showToast('Renseignez le client avant d\'exporter.', 'error'); return; }
+  showSpinner('Génération du PDF...');
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+    const W = 210, M = 14;
+    const CW = W - M * 2;
+    const BLUE = [0, 51, 102], ORANGE = [212, 98, 42], LGRAY = [232, 240, 248], WHITE = [255,255,255];
+    const dateStr = state.dateVisite ? new Date(state.dateVisite + 'T12:00').toLocaleDateString('fr-FR') : '';
+    let y = 14;
+
+    function setFont(size, style='normal', color=[0,0,0]) {
+      doc.setFontSize(size); doc.setFont('helvetica', style); doc.setTextColor(...color);
+    }
+    function rect(x, yy, w, h, fill, radius=0) {
+      doc.setFillColor(...fill);
+      if (radius) doc.roundedRect(x, yy, w, h, radius, radius, 'F');
+      else doc.rect(x, yy, w, h, 'F');
+    }
+    function checkPage(needed=20) {
+      if (y + needed > 278) { doc.addPage(); y = 14; }
+    }
+
+    // ── Header box
+    rect(M, y, CW, 22, LGRAY);
+    setFont(10, 'bold', BLUE); doc.text('AJA Solutions Copro', M+4, y+7);
+    setFont(8, 'normal', [80,80,80]);
+    doc.text(`Date : ${dateStr}`, M+4, y+13);
+    doc.text(`Technicien : ${state.technicien}`, M+4, y+18);
+    doc.text(`Adresse : ${state.adresse}`, M + 60, y+13);
+    y += 26;
+
+    // ── Title
+    rect(M, y, CW, 12, BLUE);
+    setFont(13, 'bold', WHITE);
+    doc.text("RAPPORT D'INTERVENTION TECHNIQUE", W/2, y+8.5, { align:'center' });
+    y += 16;
+
+    // ── Info table
+    const infoRows = [
+      ['Client', state.clientName], ['Adresse', state.adresse],
+      ['Date', dateStr], ['Technicien', state.technicien]
+    ];
+    infoRows.forEach(([lbl, val], i) => {
+      rect(M, y, 38, 7, i%2===0?LGRAY:[245,248,252]);
+      rect(M+38, y, CW-38, 7, i%2===0?LGRAY:[245,248,252]);
+      setFont(9, 'bold', BLUE); doc.text(lbl, M+2, y+5);
+      setFont(9, 'normal', [30,30,30]); doc.text(String(val||''), M+40, y+5);
+      y += 7;
+    });
+    y += 6;
+
+    // ── Participants
+    if (state.participants.length) {
+      checkPage(30);
+      doc.setDrawColor(...BLUE); doc.setLineWidth(0.7);
+      doc.line(M, y, M+CW, y); y += 4;
+      setFont(11, 'bold', BLUE); doc.text('PERSONNES PRÉSENTES', M, y+4); y += 9;
+      doc.setDrawColor(...ORANGE); doc.setLineWidth(0.4); doc.line(M, y, M+CW, y); y += 4;
+      // Table header
+      rect(M, y, CW, 7, BLUE);
+      setFont(8, 'bold', WHITE);
+      doc.text('Nom', M+2, y+5);
+      doc.text('Téléphone', M+60, y+5);
+      doc.text('Email', M+110, y+5);
+      y += 7;
+      state.participants.forEach((p, i) => {
+        checkPage(8);
+        rect(M, y, CW, 7, i%2===0?LGRAY:WHITE);
+        setFont(8, 'normal', [30,30,30]);
+        doc.text(String(p.nom||''), M+2, y+5);
+        doc.text(String(p.tel||''), M+60, y+5);
+        doc.text(String(p.email||''), M+110, y+5);
+        y += 7;
+      });
+      y += 6;
+    }
+
+    // ── Sections
+    for (const sec of state.sections) {
+      checkPage(25);
+      const titre = (sec.titre || 'Sans titre').toUpperCase();
+      doc.setDrawColor(...BLUE); doc.setLineWidth(0.7);
+      doc.line(M, y, M+CW, y); y += 4;
+      setFont(11, 'bold', BLUE); doc.text(titre, M, y+4); y += 9;
+      doc.setDrawColor(...ORANGE); doc.setLineWidth(0.4); doc.line(M, y, M+CW, y); y += 5;
+
+      if (sec.description) {
+        setFont(9, 'normal', [30,30,30]);
+        const lines = doc.splitTextToSize(sec.description, CW);
+        checkPage(lines.length * 5 + 4);
+        doc.text(lines, M, y); y += lines.length * 5 + 4;
+      }
+
+      // Photos 2 per row
+      if (sec.photos.length) {
+        const imgW = (CW - 6) / 2, imgH = imgW * 0.75;
+        let col = 0;
+        for (const ph of sec.photos) {
+          if (col === 0) { checkPage(imgH + 4); }
+          const x = M + col * (imgW + 6);
+          try {
+            doc.addImage(ph.dataUrl, 'JPEG', x, y, imgW, imgH);
+          } catch(_) {
+            try { doc.addImage(ph.dataUrl, 'PNG', x, y, imgW, imgH); } catch(__) {}
+          }
+          col++;
+          if (col >= 2) { y += imgH + 4; col = 0; }
+        }
+        if (col > 0) y += imgH + 4;
+      }
+      y += 6;
+    }
+
+    // Footer on each page
+    const totalPages = doc.getNumberOfPages();
+    for (let pg = 1; pg <= totalPages; pg++) {
+      doc.setPage(pg);
+      setFont(7, 'normal', [150,150,150]);
+      doc.text(`Tech-Report Pro v2 — AJA Solutions Copro`, M, 290);
+      doc.text(`Page ${pg}/${totalPages}`, W-M, 290, { align:'right' });
+    }
+
+    const filename = `rapport_${(state.clientName||'rapport').replace(/\s+/g,'_')}.pdf`;
+    const blob = doc.output('blob');
+    showExportModal('PDF généré', `Votre rapport PDF est prêt.`, blob, filename);
+  } catch(e) {
+    showToast('Erreur PDF : ' + e.message, 'error');
+    console.error(e);
+  } finally { hideSpinner(); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  EXPORT WORD (DOCX)
+// ═══════════════════════════════════════════════════════════════════════════
+async function exportWord() {
+  syncState();
+  if (!state.clientName) { showToast('Renseignez le client avant d\'exporter.', 'error'); return; }
+  showSpinner('Génération du Word...');
+  try {
+    const dateStr = state.dateVisite ? new Date(state.dateVisite + 'T12:00').toLocaleDateString('fr-FR') : '';
+
+    // Convert photos to base64 for embedding
+    const photoRels = [];
+    let rId = 10;
+    for (const sec of state.sections) {
+      for (const ph of sec.photos) {
+        const isJpeg = !ph.dataUrl.includes('image/png');
+        const ext = isJpeg ? 'jpeg' : 'png';
+        const b64 = ph.dataUrl.split(',')[1];
+        photoRels.push({ rId: `rId${rId++}`, b64, ext, sectionId: sec.id });
+      }
+    }
+
+    function esc(s) {
+      return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    function para(text, opts={}) {
+      const { bold=false, sz=22, color='000000', align='' } = opts;
+      const pPr = align ? `<w:pPr><w:jc w:val="${align}"/><w:spacing w:after="100"/></w:pPr>` : '<w:pPr><w:spacing w:after="100"/></w:pPr>';
+      return `<w:p>${pPr}<w:r><w:rPr>${bold?'<w:b/>':''}<w:color w:val="${color}"/><w:sz w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${esc(text)}</w:t></w:r></w:p>`;
+    }
+    function secHeading(text) {
+      return `<w:p><w:pPr><w:spacing w:after="80"/><w:shd w:val="clear" w:fill="003366"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="26"/></w:rPr><w:t> ${esc(text)} </w:t></w:r></w:p>`;
+    }
+    function imgXml(rId) {
+      const cx = 3200000, cy = 2400000;
+      return `<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="img"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name=""/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rId}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+    }
+
+    // Build body
+    let body = '';
+    // Title
+    body += secHeading("RAPPORT D'INTERVENTION TECHNIQUE");
+    body += para('');
+    // Info
+    [['Client', state.clientName],['Adresse', state.adresse],['Date', dateStr],['Technicien', state.technicien]]
+      .forEach(([l,v]) => { body += para(`${l} : ${v}`, { bold: false, sz: 20 }); });
+    body += para('');
+
+    // Participants
+    if (state.participants.length) {
+      body += secHeading('PERSONNES PRÉSENTES');
+      state.participants.forEach(p => {
+        body += para(`• ${p.nom}   ${p.tel}   ${p.email}`, { sz: 20 });
+      });
+      body += para('');
+    }
+
+    // Sections
+    for (const sec of state.sections) {
+      body += secHeading((sec.titre || 'Sans titre').toUpperCase());
+      if (sec.description) {
+        sec.description.split('\n').forEach(line => { body += para(line, { sz: 20 }); });
+      }
+      const sPhotos = photoRels.filter(r => r.sectionId === sec.id);
+      sPhotos.forEach(pr => { body += imgXml(pr.rId); });
+      body += para('');
+    }
+
+    // Build DOCX zip
+    const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:aink="http://schemas.microsoft.com/office/drawing/2016/ink" xmlns:am3d="http://schemas.microsoft.com/office/drawing/2017/model3d" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex" mc:Ignorable="w14 w15 w16se wp14"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`;
+
+    const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${photoRels.map(p=>`<Relationship Id="${p.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${p.rId}.${p.ext}"/>`).join('')}</Relationships>`;
+
+    const photoTypeOverrides = photoRels.map(p => {
+      const mime = p.ext === 'png' ? 'image/png' : 'image/jpeg';
+      return `<Override PartName="/word/media/${p.rId}.${p.ext}" ContentType="${mime}"/>`;
+    }).join('');
+
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>${photoTypeOverrides}</Types>`;
+
+    const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:sz w:val="22"/></w:rPr></w:style></w:styles>`;
+
+    // Build zip using simple approach
+    const zip = new JSZipLite();
+    zip.add('[Content_Types].xml', contentTypes);
+    zip.add('_rels/.rels', rels);
+    zip.add('word/document.xml', docXml);
+    zip.add('word/_rels/document.xml.rels', relsXml);
+    zip.add('word/styles.xml', styles);
+    for (const pr of photoRels) {
+      zip.addB64(`word/media/${pr.rId}.${pr.ext}`, pr.b64);
+    }
+    const blob = await zip.toBlob('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    const filename = `rapport_${(state.clientName||'rapport').replace(/\s+/g,'_')}.docx`;
+    showExportModal('Word généré', 'Votre rapport Word est prêt.', blob, filename);
+  } catch(e) {
+    showToast('Erreur Word : ' + e.message, 'error');
+    console.error(e);
+  } finally { hideSpinner(); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  MINIMAL ZIP BUILDER (no external dep needed)
+// ═══════════════════════════════════════════════════════════════════════════
+class JSZipLite {
+  constructor() { this.files = []; }
+  add(name, content) {
+    const bytes = typeof content === 'string' ? new TextEncoder().encode(content) : content;
+    this.files.push({ name, bytes });
+  }
+  addB64(name, b64) {
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    this.files.push({ name, bytes });
+  }
+  async toBlob(mime) {
+    // Use CompressionStream if available, else store uncompressed
+    const entries = [];
+    let offset = 0;
+    const centralDirs = [];
+    for (const f of this.files) {
+      const nameBytes = new TextEncoder().encode(f.name);
+      const crc = crc32(f.bytes);
+      // Local file header
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true); // sig
+      dv.setUint16(4, 20, true);          // version needed
+      dv.setUint16(6, 0, true);           // flags
+      dv.setUint16(8, 0, true);           // compression: store
+      dv.setUint16(10, 0, true);          // mod time
+      dv.setUint16(12, 0, true);          // mod date
+      dv.setUint32(14, crc, true);        // crc32
+      dv.setUint32(18, f.bytes.length, true); // compressed
+      dv.setUint32(22, f.bytes.length, true); // uncompressed
+      dv.setUint16(26, nameBytes.length, true);
+      dv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      entries.push(lh);
+      entries.push(f.bytes);
+      // Central dir entry
+      const cd = new Uint8Array(46 + nameBytes.length);
+      const cdv = new DataView(cd.buffer);
+      cdv.setUint32(0, 0x02014b50, true);
+      cdv.setUint16(4, 20, true);
+      cdv.setUint16(6, 20, true);
+      cdv.setUint16(8, 0, true);
+      cdv.setUint16(10, 0, true);
+      cdv.setUint16(12, 0, true);
+      cdv.setUint16(14, 0, true);
+      cdv.setUint32(16, crc, true);
+      cdv.setUint32(20, f.bytes.length, true);
+      cdv.setUint32(24, f.bytes.length, true);
+      cdv.setUint16(28, nameBytes.length, true);
+      cdv.setUint16(30, 0, true);
+      cdv.setUint16(32, 0, true);
+      cdv.setUint16(34, 0, true);
+      cdv.setUint16(36, 0, true);
+      cdv.setUint32(38, 0, true);
+      cdv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      centralDirs.push(cd);
+      offset += lh.length + f.bytes.length;
+    }
+    const cdStart = offset;
+    const cdSize = centralDirs.reduce((a,c) => a + c.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, this.files.length, true);
+    ev.setUint16(10, this.files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, cdStart, true);
+    ev.setUint16(20, 0, true);
+    const parts = [...entries, ...centralDirs, eocd];
+    return new Blob(parts, { type: mime });
+  }
+}
+
+function crc32(data) {
+  let crc = 0xFFFFFFFF;
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let j = 0; j < 8; j++) c = (c & 1) ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    table[i] = c;
+  }
+  for (const b of data) crc = table[(crc ^ b) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function showSpinner(text='Chargement...') {
+  document.getElementById('spinnerText').textContent = text;
+  document.getElementById('spinner').classList.add('show');
+}
+function hideSpinner() { document.getElementById('spinner').classList.remove('show'); }
+
+function confirm2(title, msg) {
+  return new Promise(resolve => {
+    confirmResolve = resolve;
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent = msg;
+    document.getElementById('confirmModal').classList.add('show');
+  });
+}
+function closeConfirm(val) {
+  document.getElementById('confirmModal').classList.remove('show');
+  if (confirmResolve) { confirmResolve(val); confirmResolve = null; }
+}
+
+function showExportModal(title, msg, blob, filename) {
+  document.getElementById('exportModalTitle').textContent = title;
+  document.getElementById('exportModalMsg').textContent = msg;
+  const url = URL.createObjectURL(blob);
+  const btn = document.getElementById('exportDownloadBtn');
+  btn.href = url;
+  btn.download = filename;
+  document.getElementById('exportModal').classList.add('show');
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+});
+</script>
+</body>
+</html>
